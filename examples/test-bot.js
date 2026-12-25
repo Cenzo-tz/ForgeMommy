@@ -32,31 +32,37 @@ const client = new ForgeClient({
 })
 
 client.commands.add({
+    type: "messageCreate",
     name: "goodboy",
     code: `$mommyGoodBoy[$message]`,
 })
 
 client.commands.add({
+    type: "messageCreate",
     name: "goodgirl",
     code: `$mommyGoodGirl[$message]`,
 })
 
 client.commands.add({
+    type: "messageCreate",
     name: "scold",
     code: `$mommyScold[$message]`,
 })
 
 client.commands.add({
+    type: "messageCreate",
     name: "slipper",
     code: `$mommySlipper[$message]`,
 })
 
 client.commands.add({
+    type: "messageCreate",
     name: "say",
     code: `$mommySay[$message]`,
 })
 
 client.commands.add({
+    type: "messageCreate",
     name: "mode",
     code: `Mommy mode: $mommyMode[$message]`,
 })

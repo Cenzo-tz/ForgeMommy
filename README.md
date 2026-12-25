@@ -47,6 +47,7 @@ const client = new ForgeClient({
 })
 
 client.commands.add({
+    type: "messageCreate",
     name: "goodboy",
     code: `$mommyGoodBoy[$message]`,
 })
