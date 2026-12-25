@@ -14,7 +14,7 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
     for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.spokenName = exports.sanitizeName = exports.MommyService = exports.ForgeMommy = void 0;
+exports.heuristicRespell = exports.autoSpokenName = exports.spokenName = exports.sanitizeName = exports.MommyService = exports.ForgeMommy = void 0;
 const forgescript_1 = require("@tryforge/forgescript");
 const package_json_1 = require("../package.json");
 const mommy_1 = require("./mommy");
@@ -37,7 +37,9 @@ const mommy_1 = require("./mommy");
  *     prefixes: ["!"],
  *     extensions: [
  *         new ForgeMommy({
- *             pronunciations: { Cenzo: "Sen-zo" },
+ *             // Pronunciation is automatic (online lookup + respelling);
+ *             // manual overrides are optional and always win:
+ *             // pronunciations: { Cenzo: "Sen-zo" },
  *         }),
  *     ],
  * })
@@ -66,3 +68,6 @@ Object.defineProperty(exports, "MommyService", { enumerable: true, get: function
 var names_1 = require("./names");
 Object.defineProperty(exports, "sanitizeName", { enumerable: true, get: function () { return names_1.sanitizeName; } });
 Object.defineProperty(exports, "spokenName", { enumerable: true, get: function () { return names_1.spokenName; } });
+var pronounce_1 = require("./pronounce");
+Object.defineProperty(exports, "autoSpokenName", { enumerable: true, get: function () { return pronounce_1.autoSpokenName; } });
+Object.defineProperty(exports, "heuristicRespell", { enumerable: true, get: function () { return pronounce_1.heuristicRespell; } });

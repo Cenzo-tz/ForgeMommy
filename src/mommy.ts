@@ -1,7 +1,8 @@
 import { buildVoiceNote, resolveFfmpegPath } from "./audio"
 import { AudioCache } from "./cache"
 import { isMode, pickLine } from "./lines"
-import { applyPronunciationsToText, parseMentionOrId, spokenName } from "./names"
+import { applyPronunciationsToText, parseMentionOrId } from "./names"
+import { autoSpokenName } from "./pronounce"
 import { createProvider } from "./providers/edge"
 import { IForgeMommyOptions, ITtsProvider, MommyMode, PhraseKey, SpeakResult } from "./types"
 import { sendVoiceNote } from "./voiceNote"
@@ -38,6 +39,8 @@ export class MommyService {
     private maxSayLength: number
     private ffmpeg: string
     private cache: AudioCache
+    private autoPronounce: boolean
+    private pronunciationFetch?: typeof fetch
     private lastSent = new Map<string, number>()
     private scoldCounts = new Map<string, number>()
 
@@ -52,6 +55,8 @@ export class MommyService {
         this.maxSayLength = options.maxSayLength ?? 200
         this.ffmpeg = resolveFfmpegPath(options.ffmpegPath)
         this.cache = new AudioCache(options.cacheSize ?? 100)
+        this.autoPronounce = options.autoPronounce ?? true
+        this.pronunciationFetch = options.pronunciationFetch
     }
 
     setMode(mode: string): boolean {
@@ -64,17 +69,23 @@ export class MommyService {
         this.pronunciations[name] = phonetic
     }
 
-    /** Resolve a raw name argument (name / mention / user ID / empty) to the spoken name. */
+    /**
+     * Resolve a raw name argument (name / mention / user ID / empty) to the
+     * spoken name. Manual pronunciations win; otherwise mommy looks the name
+     * up online (cached) and falls back to heuristic respelling, so owners
+     * rarely need $mommyPronounce at all.
+     */
     async resolveSpokenName(ctx: SpeakContext, rawName?: string): Promise<string> {
+        const opts = { autoPronounce: this.autoPronounce, fetchFn: this.pronunciationFetch }
         const raw = (rawName ?? "").trim()
-        if (!raw) return spokenName(ctx.authorName ?? "", this.pronunciations)
+        if (!raw) return autoSpokenName(ctx.authorName ?? "", this.pronunciations, opts)
         const id = parseMentionOrId(raw)
         if (id) {
             const resolved = await this.lookupDisplayName(ctx, id)
-            if (resolved) return spokenName(resolved, this.pronunciations)
-            return spokenName(ctx.authorName ?? "", this.pronunciations)
+            if (resolved) return autoSpokenName(resolved, this.pronunciations, opts)
+            return autoSpokenName(ctx.authorName ?? "", this.pronunciations, opts)
         }
-        return spokenName(raw, this.pronunciations)
+        return autoSpokenName(raw, this.pronunciations, opts)
     }
 
     private async lookupDisplayName(ctx: SpeakContext, userId: string): Promise<string | null> {

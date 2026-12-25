@@ -96,7 +96,8 @@ const HELP_EMBED = {
         "She raised this server. She can ground it too.\n" +
         "Mommy sends **native Discord voice notes** in a Japanese anime mommy voice, saying " +
         "**any custom name** you pass — raw name, username, display name, mention or user ID. " +
-        "Omit the name and she uses you. Optional last arg = channel ID to send elsewhere.",
+        "Omit the name and she uses you. She looks up how to pronounce names automatically. " +
+        "Optional last arg = channel ID to send elsewhere.",
     color: 0xff8fab,
     fields: [
         {
@@ -127,7 +128,7 @@ const HELP_EMBED = {
             value:
                 "`$mommySay[text;channelID?]` — she says anything\n" +
                 "`$mommyMode[mode?]` — set/read personality\n" +
-                "`$mommyPronounce[name;phonetic]` — e.g. `$mommyPronounce[Cenzo;Sen-zo]`",
+                "`$mommyPronounce[name;phonetic]` — optional manual override (she looks names up automatically)",
         },
         {
             name: "Modes",
@@ -215,8 +216,8 @@ async function runShowcase(msg, rawName) {
 
     await msg.channel.send(
         `🎀 Showcase done. Mommy is proud of you, ${displayName}.\n` +
-            "One more trick with no voice note: `$mommyPronounce[Cenzo;Sen-zo]` teaches mommy " +
-            "how to say a name TTS gets wrong — works for any name.\n" +
+            "She looked that name's pronunciation up herself, by the way. " +
+            "`$mommyPronounce[name;phonetic]` exists if she ever gets one wrong.\n" +
             "Full list: `!mommyhelp`"
     )
 }

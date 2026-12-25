@@ -76,7 +76,7 @@ test("pronunciation overrides are a generic per-name map", () => {
 
 test("mommy speaks ANY custom name passed in (two different names)", async () => {
     const provider = mockProvider()
-    const mommy = new MommyService({ provider, cooldown: 0, pronunciations: { Cenzo: "Sen-zo" } })
+    const mommy = new MommyService({ provider, cooldown: 0, autoPronounce: false, pronunciations: { Cenzo: "Sen-zo" } })
     const client = mockClient()
 
     const a = await mommy.speakPhrase(ctx(client), "goodBoy", "Alex")
@@ -97,7 +97,7 @@ test("mommy speaks ANY custom name passed in (two different names)", async () =>
 
 test("cache key includes the spoken name; repeats skip TTS", async () => {
     const provider = mockProvider()
-    const mommy = new MommyService({ provider, cooldown: 0 })
+    const mommy = new MommyService({ provider, cooldown: 0, autoPronounce: false })
     const client = mockClient()
     // Force deterministic line choice by using mommySay (exact text)
     await mommy.say(ctx(client), "Good boy Alex")
@@ -108,7 +108,7 @@ test("cache key includes the spoken name; repeats skip TTS", async () => {
 
 test("cooldown blocks spam per channel", async () => {
     const provider = mockProvider()
-    const mommy = new MommyService({ provider, cooldown: 60 })
+    const mommy = new MommyService({ provider, cooldown: 60, autoPronounce: false })
     const client = mockClient()
     const first = await mommy.speakPhrase(ctx(client), "araAra", "Alex")
     const second = await mommy.speakPhrase(ctx(client), "araAra", "Alex")
@@ -119,7 +119,7 @@ test("cooldown blocks spam per channel", async () => {
 
 test("mode switching changes the line pack", async () => {
     const provider = mockProvider()
-    const mommy = new MommyService({ provider, cooldown: 0 })
+    const mommy = new MommyService({ provider, cooldown: 0, autoPronounce: false })
     assert.ok(mommy.setMode("desi"))
     assert.ok(!mommy.setMode("nonsense"))
     const client = mockClient()
@@ -178,4 +178,98 @@ test("extension class + all 14 native functions load", () => {
         "$mommyPronounce", "$mommySay", "$mommyScold", "$mommySlipper",
         "$mommyTuckIn", "$mommyWakeUp",
     ])
+})
+
+// --- Automatic pronunciation (mocked fetch, no live network) ---
+
+const { autoSpokenName, heuristicRespell, clearPronunciationCache } = require("../dist/pronounce")
+
+function mockFetch(routes) {
+    const calls = []
+    const fn = async (url, opts) => {
+        calls.push(url)
+        for (const [match, handler] of routes) {
+            if (url.includes(match)) return handler(url, opts)
+        }
+        return { ok: false, status: 404, json: async () => ({}) }
+    }
+    fn.calls = calls
+    return fn
+}
+
+const datamuse = (word, pron) => ({
+    ok: true,
+    json: async () => [{ word, tags: [`pron:${pron}`] }],
+})
+
+test("auto pronunciation: manual override wins over online lookup", async () => {
+    clearPronunciationCache()
+    const fetchFn = mockFetch([["datamuse", () => datamuse("alex", "AE1 L AH0 K S")]])
+    const spoken = await autoSpokenName("Alex", { Alex: "Ah-lex" }, { fetchFn })
+    assert.strictEqual(spoken, "Ah-lex")
+    assert.strictEqual(fetchFn.calls.length, 0)
+})
+
+test("auto pronunciation: online ARPAbet converted to respelling", async () => {
+    clearPronunciationCache()
+    const fetchFn = mockFetch([["datamuse", () => datamuse("sophia", "S OW0 F IY1 AH0")]])
+    assert.strictEqual(await autoSpokenName("Sophia", {}, { fetchFn }), "Soh-fee-uh")
+})
+
+test("auto pronunciation: dictionaryapi IPA fallback", async () => {
+    clearPronunciationCache()
+    const fetchFn = mockFetch([
+        ["datamuse", () => ({ ok: true, json: async () => [] })],
+        ["dictionaryapi", () => ({ ok: true, json: async () => [{ phonetic: "/\u02c8\u0283\u00e6do\u028a/" }] })],
+    ])
+    assert.strictEqual(await autoSpokenName("Shadow", {}, { fetchFn }), "Sha-doh")
+})
+
+test("auto pronunciation: dictionary miss falls back to heuristic (Cenzo -> Sen-zo)", async () => {
+    clearPronunciationCache()
+    const fetchFn = mockFetch([
+        ["datamuse", () => ({ ok: true, json: async () => [{ word: "cento", tags: ["pron:S EH1 N T OW0"] }] })],
+        ["dictionaryapi", () => ({ ok: false, status: 404, json: async () => ({}) })],
+    ])
+    assert.strictEqual(await autoSpokenName("Cenzo", {}, { fetchFn }), "Sen-zo")
+    assert.strictEqual(heuristicRespell("Cenzo"), "Sen-zo")
+    assert.strictEqual(heuristicRespell("Ulquiorra"), "Ul-kwi-o-ra")
+})
+
+test("auto pronunciation: timeout falls back to heuristic, never hangs", async () => {
+    clearPronunciationCache()
+    const fetchFn = (url, opts) => new Promise((_, reject) => {
+        opts.signal.addEventListener("abort", () => reject(new Error("aborted")))
+    })
+    const started = Date.now()
+    const spoken = await autoSpokenName("Cenzo", {}, { fetchFn, timeoutMs: 50 })
+    assert.strictEqual(spoken, "Sen-zo")
+    assert.ok(Date.now() - started < 1000)
+})
+
+test("auto pronunciation: cache avoids a second fetch (positive + negative)", async () => {
+    clearPronunciationCache()
+    const fetchFn = mockFetch([
+        ["sp=alex", () => datamuse("alex", "AE1 L AH0 K S")],
+        ["datamuse", () => ({ ok: true, json: async () => [] })],
+        ["dictionaryapi", () => ({ ok: false, status: 404, json: async () => ({}) })],
+    ])
+    assert.strictEqual(await autoSpokenName("Alex", {}, { fetchFn }), "A-luhks")
+    const afterFirst = fetchFn.calls.length
+    assert.strictEqual(await autoSpokenName("Alex", {}, { fetchFn }), "A-luhks")
+    assert.strictEqual(fetchFn.calls.length, afterFirst)
+    // Negative cache: invented name looked up once, then heuristic from cache
+    assert.strictEqual(await autoSpokenName("Cenzo", {}, { fetchFn }), "Sen-zo")
+    const afterCenzo = fetchFn.calls.length
+    assert.strictEqual(await autoSpokenName("Cenzo", {}, { fetchFn }), "Sen-zo")
+    assert.strictEqual(fetchFn.calls.length, afterCenzo)
+})
+
+test("auto pronunciation: camelCase and digits in usernames", async () => {
+    clearPronunciationCache()
+    const fetchFn = mockFetch([
+        ["sp=shadow", () => datamuse("shadow", "SH AE1 D OW0")],
+        ["sp=fox", () => datamuse("fox", "F AA1 K S")],
+    ])
+    assert.strictEqual(await autoSpokenName("ShadowFox99", {}, { fetchFn }), "Sha-doh Fahks")
 })

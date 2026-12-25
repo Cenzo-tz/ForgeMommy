@@ -15,10 +15,20 @@ export interface IVoiceOptions {
 export interface IForgeMommyOptions {
     voice?: IVoiceOptions;
     /**
-     * Pronunciation overrides for names TTS gets wrong, applied to ANY name
-     * passed to a function. Example: { Cenzo: "Sen-zo", Alex: "Ah-lex" }.
+     * Optional manual pronunciation overrides, applied to ANY name passed to
+     * a function and always winning over automatic lookup.
+     * Example: { Cenzo: "Sen-zo" }. Rarely needed — see autoPronounce.
      */
     pronunciations?: Record<string, string>;
+    /**
+     * Automatically look up how to pronounce names online (Datamuse +
+     * dictionaryapi.dev, free, no key, cached), with heuristic respelling
+     * for invented usernames (Cenzo -> Sen-zo). Default true.
+     * Set false for manual pronunciations only / fully offline bots.
+     */
+    autoPronounce?: boolean;
+    /** Injectable fetch for pronunciation lookup (tests/custom env). Defaults to global fetch. */
+    pronunciationFetch?: typeof fetch;
     /** Personality / reply pack. Default "sweet". */
     mode?: MommyMode;
     /** Delivery method. v1 ships "note" (native Discord voice notes); "vc" is planned. */

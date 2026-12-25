@@ -5,6 +5,7 @@ const audio_1 = require("./audio");
 const cache_1 = require("./cache");
 const lines_1 = require("./lines");
 const names_1 = require("./names");
+const pronounce_1 = require("./pronounce");
 const edge_1 = require("./providers/edge");
 const voiceNote_1 = require("./voiceNote");
 const PHRASE_STYLE = {
@@ -30,6 +31,8 @@ class MommyService {
     maxSayLength;
     ffmpeg;
     cache;
+    autoPronounce;
+    pronunciationFetch;
     lastSent = new Map();
     scoldCounts = new Map();
     constructor(options = {}) {
@@ -43,6 +46,8 @@ class MommyService {
         this.maxSayLength = options.maxSayLength ?? 200;
         this.ffmpeg = (0, audio_1.resolveFfmpegPath)(options.ffmpegPath);
         this.cache = new cache_1.AudioCache(options.cacheSize ?? 100);
+        this.autoPronounce = options.autoPronounce ?? true;
+        this.pronunciationFetch = options.pronunciationFetch;
     }
     setMode(mode) {
         if (!(0, lines_1.isMode)(mode))
@@ -53,19 +58,25 @@ class MommyService {
     setPronunciation(name, phonetic) {
         this.pronunciations[name] = phonetic;
     }
-    /** Resolve a raw name argument (name / mention / user ID / empty) to the spoken name. */
+    /**
+     * Resolve a raw name argument (name / mention / user ID / empty) to the
+     * spoken name. Manual pronunciations win; otherwise mommy looks the name
+     * up online (cached) and falls back to heuristic respelling, so owners
+     * rarely need $mommyPronounce at all.
+     */
     async resolveSpokenName(ctx, rawName) {
+        const opts = { autoPronounce: this.autoPronounce, fetchFn: this.pronunciationFetch };
         const raw = (rawName ?? "").trim();
         if (!raw)
-            return (0, names_1.spokenName)(ctx.authorName ?? "", this.pronunciations);
+            return (0, pronounce_1.autoSpokenName)(ctx.authorName ?? "", this.pronunciations, opts);
         const id = (0, names_1.parseMentionOrId)(raw);
         if (id) {
             const resolved = await this.lookupDisplayName(ctx, id);
             if (resolved)
-                return (0, names_1.spokenName)(resolved, this.pronunciations);
-            return (0, names_1.spokenName)(ctx.authorName ?? "", this.pronunciations);
+                return (0, pronounce_1.autoSpokenName)(resolved, this.pronunciations, opts);
+            return (0, pronounce_1.autoSpokenName)(ctx.authorName ?? "", this.pronunciations, opts);
         }
-        return (0, names_1.spokenName)(raw, this.pronunciations);
+        return (0, pronounce_1.autoSpokenName)(raw, this.pronunciations, opts);
     }
     async lookupDisplayName(ctx, userId) {
         try {

@@ -22,12 +22,19 @@ export declare class MommyService {
     private maxSayLength;
     private ffmpeg;
     private cache;
+    private autoPronounce;
+    private pronunciationFetch?;
     private lastSent;
     private scoldCounts;
     constructor(options?: IForgeMommyOptions);
     setMode(mode: string): boolean;
     setPronunciation(name: string, phonetic: string): void;
-    /** Resolve a raw name argument (name / mention / user ID / empty) to the spoken name. */
+    /**
+     * Resolve a raw name argument (name / mention / user ID / empty) to the
+     * spoken name. Manual pronunciations win; otherwise mommy looks the name
+     * up online (cached) and falls back to heuristic respelling, so owners
+     * rarely need $mommyPronounce at all.
+     */
     resolveSpokenName(ctx: SpeakContext, rawName?: string): Promise<string>;
     private lookupDisplayName;
     private checkCooldown;

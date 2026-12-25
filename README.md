@@ -38,11 +38,10 @@ const client = new ForgeClient({
         new ForgeMommy({
             mode: "sweet",
             cooldown: 10,
-            // Teach mommy names TTS gets wrong — add as many as you like.
-            // (TTS reads "Cenzo" as "Zenco", hence:)
-            pronunciations: {
-                Cenzo: "Sen-zo",
-            },
+            // Pronunciation is automatic: mommy looks names up online and
+            // respells invented usernames herself (Cenzo -> Sen-zo).
+            // Manual overrides are optional and always win:
+            // pronunciations: { Cenzo: "Sen-zo" },
         }),
     ],
 })
@@ -92,7 +91,7 @@ send the note somewhere else. Each function returns the voice note's message ID.
 | `$mommyHeadpat[name?;channelID?]` | Headpats, with boing |
 | `$mommySay[text;channelID?]` | Says any custom text |
 | `$mommyMode[mode?]` | Sets/reads personality: `sweet` `strict` `dramatic` `genz` `desi` |
-| `$mommyPronounce[name;phonetic]` | Teaches a pronunciation, e.g. `$mommyPronounce[Cenzo;Sen-zo]` |
+| `$mommyPronounce[name;phonetic]` | Optional manual pronunciation override (auto lookup is default) |
 
 ## Configuration
 
@@ -104,7 +103,8 @@ new ForgeMommy({
         pitch: 1.08,                   // gentle lift, words stay understandable
         rate: 0.95,                    // slightly slower, clearer delivery
     },
-    pronunciations: { Cenzo: "Sen-zo" },
+    autoPronounce: true,  // online pronunciation lookup + respelling (default)
+    pronunciations: { Cenzo: "Sen-zo" }, // optional manual overrides, always win
     mode: "sweet",        // sweet | strict | dramatic | genz | desi
     delivery: "note",     // native voice notes (VC delivery planned)
     cooldown: 10,         // seconds per channel, 0 disables
@@ -122,7 +122,12 @@ works via `voice.voice`.
 
 ## How it works
 
-1. Line is built with the spoken name (sanitized + pronunciation overrides).
+1. Line is built with the spoken name. Pronunciation is automatic: manual
+   overrides win, otherwise mommy looks the name up online (Datamuse +
+   dictionaryapi.dev, free, no key, cached) and respells invented usernames
+   heuristically (Cenzo → Sen-zo, Ulquiorra → Ul-kwi-o-ra). Lookup has a
+   1.5s budget and any failure falls back silently — a note never hangs.
+   Set `autoPronounce: false` for manual-only / fully offline bots.
 2. TTS synthesizes it. Default provider is **Edge TTS** (Microsoft Edge
    read-aloud, free, no key) via the unofficial `node-edge-tts` package —
    unofficial means it can break if Microsoft changes the service, so it sits

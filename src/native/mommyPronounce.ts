@@ -4,7 +4,7 @@ import { getMommy } from "../functions/context"
 export default new NativeFunction({
     name: "$mommyPronounce",
     version: "1.0.0",
-    description: "Teaches mommy how to pronounce a name, e.g. $mommyPronounce[Cenzo;Sen-zo]. Works for any name",
+    description: "Optional manual pronunciation override, e.g. $mommyPronounce[Cenzo;Sen-zo]. Mommy already looks names up automatically; this always wins",
     unwrap: true,
     brackets: true,
     args: [

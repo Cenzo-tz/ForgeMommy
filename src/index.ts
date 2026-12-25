@@ -22,7 +22,9 @@ import { IForgeMommyOptions } from "./types"
  *     prefixes: ["!"],
  *     extensions: [
  *         new ForgeMommy({
- *             pronunciations: { Cenzo: "Sen-zo" },
+ *             // Pronunciation is automatic (online lookup + respelling);
+ *             // manual overrides are optional and always win:
+ *             // pronunciations: { Cenzo: "Sen-zo" },
  *         }),
  *     ],
  * })
@@ -49,3 +51,4 @@ export class ForgeMommy extends ForgeExtension {
 export * from "./types"
 export { MommyService } from "./mommy"
 export { sanitizeName, spokenName } from "./names"
+export { autoSpokenName, heuristicRespell } from "./pronounce"
