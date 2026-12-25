@@ -29,7 +29,7 @@ const mommy_1 = require("./mommy");
  *
  * @example
  * const { ForgeClient } = require("@tryforge/forgescript")
- * const { ForgeMommy } = require("@cenzo/forgemommy")
+ * const { ForgeMommy } = require("@cenzo-tz/forgemommy")
  *
  * const client = new ForgeClient({
  *     intents: ["Guilds", "GuildMessages", "MessageContent"],
@@ -46,7 +46,7 @@ const mommy_1 = require("./mommy");
  */
 class ForgeMommy extends forgescript_1.ForgeExtension {
     options;
-    name = "@cenzo/forgemommy";
+    name = "@cenzo-tz/forgemommy";
     description = package_json_1.description;
     version = package_json_1.version;
     mommy;

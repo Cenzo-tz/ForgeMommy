@@ -1,5 +1,5 @@
 {
-  "name": "@cenzo/forgemommy",
+  "name": "@cenzo-tz/forgemommy",
   "version": "1.0.0",
   "description": "🎀 A ForgeScript extension where mommy sends voice notes to praise, scold, and ground your members. Ara ara~",
   "main": "dist/index.js",

@@ -12,7 +12,7 @@ import { IForgeMommyOptions } from "./types";
  *
  * @example
  * const { ForgeClient } = require("@tryforge/forgescript")
- * const { ForgeMommy } = require("@cenzo/forgemommy")
+ * const { ForgeMommy } = require("@cenzo-tz/forgemommy")
  *
  * const client = new ForgeClient({
  *     intents: ["Guilds", "GuildMessages", "MessageContent"],

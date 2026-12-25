@@ -18,7 +18,7 @@ $mommySay[any custom text here]
 ## Installation
 
 ```bash
-npm i @cenzo/forgemommy
+npm i @cenzo-tz/forgemommy
 ```
 
 Requires Node.js >= 18, ForgeScript 2.x and discord.js 14 (peer dependencies).
@@ -28,7 +28,7 @@ ffmpeg is bundled via `ffmpeg-static` (or set `ffmpegPath` / `FFMPEG_PATH`).
 
 ```js
 const { ForgeClient } = require("@tryforge/forgescript")
-const { ForgeMommy } = require("@cenzo/forgemommy")
+const { ForgeMommy } = require("@cenzo-tz/forgemommy")
 
 const client = new ForgeClient({
     intents: ["Guilds", "GuildMessages", "MessageContent"],
