@@ -57,8 +57,11 @@ client.login(process.env.TOKEN)
 
 Try it live with the ready-made example bot in
 [`examples/test-bot.js`](examples/test-bot.js) — set `TOKEN` in your
-environment and run `node examples/test-bot.js`. Commands: `!goodboy`,
-`!goodgirl`, `!scold`, `!slipper`, `!say`, `!mode`.
+environment and run `node examples/test-bot.js`. Commands: `!mommyhelp`
+(help embed with every function, alias `!mommy`), `!showcase [name]`
+(mommy demos **all** voice functions one by one, ~2 minutes, once per
+5 minutes per channel), `!goodboy`, `!goodgirl`, `!scold`, `!slipper`,
+`!say`, `!mode`.
 
 **Restrict her to one server:** set `FORGEMOMMY_GUILD_ID=<guild id>` and the
 example bot silently ignores commands everywhere else (DMs included) via a
