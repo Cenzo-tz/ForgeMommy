@@ -1,0 +1,51 @@
+import { ForgeClient, ForgeExtension } from "@tryforge/forgescript"
+import { description, version } from "../package.json"
+import { MommyService } from "./mommy"
+import { IForgeMommyOptions } from "./types"
+
+/**
+ * ForgeMommy 🎀
+ *
+ * She raised this server. She can ground it too.
+ *
+ * A pure-meme ForgeScript extension: mommy sends native Discord voice notes
+ * in an anime voice to praise, scold and tuck in your members — saying
+ * whatever custom name you pass her.
+ *
+ * @example
+ * const { ForgeClient } = require("@tryforge/forgescript")
+ * const { ForgeMommy } = require("forge.mommy")
+ *
+ * const client = new ForgeClient({
+ *     intents: ["Guilds", "GuildMessages", "MessageContent"],
+ *     events: ["messageCreate"],
+ *     prefixes: ["!"],
+ *     extensions: [
+ *         new ForgeMommy({
+ *             pronunciations: { Cenzo: "Sen-zo" },
+ *         }),
+ *     ],
+ * })
+ */
+export class ForgeMommy extends ForgeExtension {
+    name = "forge.mommy"
+    description = description
+    version = version
+
+    public mommy: MommyService
+    public client?: ForgeClient
+
+    constructor(public readonly options: IForgeMommyOptions = {}) {
+        super()
+        this.mommy = new MommyService(options)
+    }
+
+    public init(client: ForgeClient) {
+        this.client = client
+        this.load(__dirname + "/native")
+    }
+}
+
+export * from "./types"
+export { MommyService } from "./mommy"
+export { sanitizeName, spokenName } from "./names"
