@@ -6,15 +6,17 @@ exports.pickLine = pickLine;
 /**
  * Line packs. {name} is replaced with the spoken name of whoever was passed
  * in, {reason} with an optional scold reason. Every mode covers every phrase.
+ * No contractions: the Japanese voice drops/mangles them ("Who's" loses the
+ * "who"), so always write full forms ("Who is", "I am", "Do not").
  */
 exports.LINES = {
     sweet: {
         goodBoy: [
-            "Ara ara~ Who's my good boy? {name} is my good boy. Yes you are!",
+            "Ara ara~ Who is my good boy? {name} is my good boy. Yes you are!",
             "Good boy, {name}. Mommy is so proud of you.",
         ],
         goodGirl: [
-            "Ara ara~ Who's my good girl? {name} is my good girl. Yes you are!",
+            "Ara ara~ Who is my good girl? {name} is my good girl. Yes you are!",
             "Good girl, {name}. Mommy is so proud of you.",
         ],
         araAra: ["Ara ara~", "Ara ara, {name}~"],
@@ -23,15 +25,15 @@ exports.LINES = {
             "Now now, {name}. We do not do {reason} in this house.",
         ],
         disappointed: [
-            "I'm not angry, {name}. I'm just disappointed.",
+            "I am not angry, {name}. I am just disappointed.",
             "{name}... mommy expected better from you.",
         ],
         slipper: [
             "{name}! Come here. The slipper has your name on it.",
-            "That's it, {name}. Slipper time.",
+            "That is it, {name}. Slipper time.",
         ],
         didYouEat: [
-            "Did you eat, {name}? Don't lie to mommy.",
+            "Did you eat, {name}? Do not lie to mommy.",
             "{name}, sweetie, have you eaten anything today?",
         ],
         tuckIn: [
@@ -42,7 +44,7 @@ exports.LINES = {
             "Wake up, {name}! The sun is up and so should you be!",
             "{name}! Up, up, up! Breakfast is getting cold!",
         ],
-        becauseISaidSo: ["Because I said so. That's why."],
+        becauseISaidSo: ["Because I said so. That is why."],
         headpat: [
             "There there, {name}. Headpats for you.",
             "Good {name}. Pat pat pat.",
@@ -82,10 +84,10 @@ exports.LINES = {
         goodGirl: ["No cap, {name} is actually my good girl. W behaviour."],
         araAra: ["Ara ara bestie~"],
         scold: ["{name} be so for real right now. {reason}? In this economy?"],
-        disappointed: ["{name}... that's an L. Mommy is disappointed."],
-        slipper: ["{name} is about to get slippered. It's giving consequences."],
+        disappointed: ["{name}... that is an L. Mommy is disappointed."],
+        slipper: ["{name} is about to get slippered. It is giving consequences."],
         didYouEat: ["{name} did you eat or are we just vibing on air?"],
-        tuckIn: ["Go to sleep {name}, it's giving bedtime."],
+        tuckIn: ["Go to sleep {name}, it is giving bedtime."],
         wakeUp: ["{name} wake up bestie, the grind waits for no one."],
         becauseISaidSo: ["Because I said so. Period."],
         headpat: ["Headpats for {name}. Deserved."],

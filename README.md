@@ -9,8 +9,8 @@ praise, scold, and tuck in your members — saying **whatever custom name you
 pass her**.
 
 ```js
-$mommyGoodBoy[Alex]        // "Ara ara~ Who's my good boy? Alex is my good boy!"
-$mommyGoodGirl[Sophia]     // "Ara ara~ Who's my good girl? Sophia is my good girl!"
+$mommyGoodBoy[Alex]        // "Ara ara~ Who is my good boy? Alex is my good boy!"
+$mommyGoodGirl[Sophia]     // "Ara ara~ Who is my good girl? Sophia is my good girl!"
 $mommyScold[$mentioned[0];spamming]
 $mommySay[any custom text here]
 ```
@@ -84,7 +84,7 @@ send the note somewhere else. Each function returns the voice note's message ID.
 | `$mommyScold[name?;reason?;channelID?]` | Scolds; escalates with repeat offences |
 | `$mommyDisappointed[name?;channelID?]` | Not angry. Just disappointed. |
 | `$mommySlipper[name?;channelID?]` | Slipper throw, with slap sound |
-| `$mommyDidYouEat[name?;channelID?]` | "Did you eat? Don't lie to mommy." |
+| `$mommyDidYouEat[name?;channelID?]` | "Did you eat? Do not lie to mommy." |
 | `$mommyTuckIn[name?;channelID?]` | Soft good-night note |
 | `$mommyWakeUp[name?;channelID?]` | Alarm + shouting |
 | `$mommyBecauseISaidSo[channelID?]` | Ends any argument |
