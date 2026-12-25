@@ -3,6 +3,8 @@
  *
  * Minimal ForgeScript bot to try ForgeMommy live (e.g. on bot-hosting.net).
  * Copy-paste ready: set TOKEN in your environment / .env and run `node examples/test-bot.js`.
+ * Optional: set FORGEMOMMY_GUILD_ID=<guild id> to restrict commands to one
+ * server (silently ignored everywhere else, DMs included). Unset = open.
  *
  * Commands:
  *   !goodboy [name]    mommy praises a good boy (any custom name!)
@@ -12,6 +14,13 @@
  *   !say <text>        mommy says anything
  *   !mode <mode>       sweet | strict | dramatic | genz | desi
  */
+// Optional guild lock: only respond in this server when set.
+const GUILD_ID = /^\d{17,20}$/.test(process.env.FORGEMOMMY_GUILD_ID || "")
+    ? process.env.FORGEMOMMY_GUILD_ID
+    : null
+const GUILD_GUARD = GUILD_ID ? `$onlyIf[$guildID==${GUILD_ID}]` : ""
+if (GUILD_ID) console.log(`[ForgeMommy] Restricted to guild ${GUILD_ID}`)
+
 const { ForgeClient } = require("@tryforge/forgescript")
 const { ForgeMommy } = require("../dist")
 
@@ -34,37 +43,37 @@ const client = new ForgeClient({
 client.commands.add({
     type: "messageCreate",
     name: "goodboy",
-    code: `$mommyGoodBoy[$message]`,
+    code: `${GUILD_GUARD}\n$mommyGoodBoy[$message]`,
 })
 
 client.commands.add({
     type: "messageCreate",
     name: "goodgirl",
-    code: `$mommyGoodGirl[$message]`,
+    code: `${GUILD_GUARD}\n$mommyGoodGirl[$message]`,
 })
 
 client.commands.add({
     type: "messageCreate",
     name: "scold",
-    code: `$mommyScold[$message]`,
+    code: `${GUILD_GUARD}\n$mommyScold[$message]`,
 })
 
 client.commands.add({
     type: "messageCreate",
     name: "slipper",
-    code: `$mommySlipper[$message]`,
+    code: `${GUILD_GUARD}\n$mommySlipper[$message]`,
 })
 
 client.commands.add({
     type: "messageCreate",
     name: "say",
-    code: `$mommySay[$message]`,
+    code: `${GUILD_GUARD}\n$mommySay[$message]`,
 })
 
 client.commands.add({
     type: "messageCreate",
     name: "mode",
-    code: `Mommy mode: $mommyMode[$message]`,
+    code: `${GUILD_GUARD}\nMommy mode: $mommyMode[$message]`,
 })
 
 if (!process.env.TOKEN) {

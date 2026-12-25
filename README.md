@@ -60,6 +60,11 @@ Try it live with the ready-made example bot in
 environment and run `node examples/test-bot.js`. Commands: `!goodboy`,
 `!goodgirl`, `!scold`, `!slipper`, `!say`, `!mode`.
 
+**Restrict her to one server:** set `FORGEMOMMY_GUILD_ID=<guild id>` and the
+example bot silently ignores commands everywhere else (DMs included) via a
+`$onlyIf[$guildID==...]` guard on every command. Unset = she answers anywhere
+the bot is. Handy when your test bot sits in lots of guilds.
+
 ## Functions
 
 Every name argument accepts **any custom name**: raw text (`Alex`), a
