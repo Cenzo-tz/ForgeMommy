@@ -1,43 +1,57 @@
 {
+  "name": "@cenzo/forgemommy",
+  "version": "1.0.0",
+  "description": "🎀 A ForgeScript extension where mommy sends voice notes to praise, scold, and ground your members. Ara ara~",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test test/*.test.js",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "forgescript",
+    "discord",
+    "discord-bot",
+    "discord-js",
+    "tts",
+    "voice",
+    "voice-notes",
+    "anime",
+    "mommy",
+    "meme"
+  ],
   "author": "Cenzo-tz",
+  "license": "MIT",
+  "homepage": "https://github.com/Cenzo-tz/ForgeMommy#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Cenzo-tz/ForgeMommy.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Cenzo-tz/ForgeMommy/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "peerDependencies": {
+    "@tryforge/forgescript": "^2.5.0",
+    "discord.js": "^14.0.0"
+  },
   "dependencies": {
     "ffmpeg-static": "^5.3.0",
     "node-edge-tts": "^1.2.12"
   },
-  "description": "\ud83c\udf80 A ForgeScript extension where mommy sends voice notes to praise, scold, and ground your members. Ara ara~",
   "devDependencies": {
     "@tryforge/forgescript": "^2.8.0",
     "@types/node": "^22.0.0",
     "discord.js": "^14.25.0",
     "typescript": "^5.6.3"
   },
-  "engines": {
-    "node": ">=18"
-  },
-  "keywords": [
-    "forgescript",
-    "discord-bot",
-    "discord-js",
-    "tts",
-    "voice",
-    "anime",
-    "meme"
-  ],
-  "license": "MIT",
-  "main": "dist/index.js",
-  "name": "forge.mommy",
-  "peerDependencies": {
-    "@tryforge/forgescript": "^2.5.0",
-    "discord.js": "^14.0.0"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Cenzo-tz/ForgeMommy.git"
-  },
-  "scripts": {
-    "build": "tsc",
-    "test": "npm run build && node --test test/*.test.js"
-  },
-  "types": "dist/index.d.ts",
-  "version": "1.0.0"
+  "publishConfig": {
+    "access": "public"
+  }
 }

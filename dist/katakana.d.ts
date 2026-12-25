@@ -6,7 +6,7 @@
  * spelling rules through Japanese phonology. But katakana is pronounced
  * exactly as written: センゾ is always "sen-zo". So when the voice is
  * Japanese, the name token(s) in the (otherwise English) phrase are fed
- * to TTS in katakana: "Who's my good boy? センゾ is my good boy!"
+ * to TTS in katakana: "Who is my good boy? センゾ is my good boy!"
  *
  * Phonemes (from Datamuse ARPAbet, dictionaryapi.dev IPA, heuristic
  * spelling rules, or a manual Latin respelling) are converted to a

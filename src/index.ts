@@ -14,7 +14,7 @@ import { IForgeMommyOptions } from "./types"
  *
  * @example
  * const { ForgeClient } = require("@tryforge/forgescript")
- * const { ForgeMommy } = require("forge.mommy")
+ * const { ForgeMommy } = require("@cenzo/forgemommy")
  *
  * const client = new ForgeClient({
  *     intents: ["Guilds", "GuildMessages", "MessageContent"],
@@ -30,7 +30,7 @@ import { IForgeMommyOptions } from "./types"
  * })
  */
 export class ForgeMommy extends ForgeExtension {
-    name = "forge.mommy"
+    name = "@cenzo/forgemommy"
     description = description
     version = version
 

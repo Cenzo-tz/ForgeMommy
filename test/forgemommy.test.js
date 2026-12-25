@@ -167,7 +167,7 @@ test("sendVoiceNote uses the Discord voice-message API flow", async () => {
 
 test("extension class + all 14 native functions load", () => {
     const ext = new ForgeMommy({ pronunciations: { Cenzo: "Sen-zo" } })
-    assert.strictEqual(ext.name, "forge.mommy")
+    assert.strictEqual(ext.name, "@cenzo/forgemommy")
     assert.ok(ext.version)
     const files = fs.readdirSync(path.join(__dirname, "..", "dist", "native")).filter((f) => f.endsWith(".js"))
     assert.strictEqual(files.length, 14)

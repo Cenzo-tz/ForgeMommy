@@ -18,7 +18,7 @@ $mommySay[any custom text here]
 ## Installation
 
 ```bash
-npm install https://github.com/Cenzo-tz/ForgeMommy
+npm i @cenzo/forgemommy
 ```
 
 Requires Node.js >= 18, ForgeScript 2.x and discord.js 14 (peer dependencies).
@@ -28,7 +28,7 @@ ffmpeg is bundled via `ffmpeg-static` (or set `ffmpegPath` / `FFMPEG_PATH`).
 
 ```js
 const { ForgeClient } = require("@tryforge/forgescript")
-const { ForgeMommy } = require("forge.mommy")
+const { ForgeMommy } = require("@cenzo/forgemommy")
 
 const client = new ForgeClient({
     intents: ["Guilds", "GuildMessages", "MessageContent"],
@@ -55,18 +55,19 @@ client.commands.add({
 client.login(process.env.TOKEN)
 ```
 
-Try it live with the ready-made example bot in
-[`examples/test-bot.js`](examples/test-bot.js) — set `TOKEN` in your
-environment and run `node examples/test-bot.js`. Commands: `!mommyhelp`
-(help embed with every function, alias `!mommy`), `!showcase [name]`
-(mommy demos **all** voice functions one by one, ~2 minutes, once per
-5 minutes per channel), `!goodboy`, `!goodgirl`, `!scold`, `!slipper`,
-`!say`, `!mode`.
+Add as many commands as you like — each one is just a function call:
 
-**Restrict her to one server:** set `FORGEMOMMY_GUILD_ID=<guild id>` and the
-example bot silently ignores commands everywhere else (DMs included) via a
-`$onlyIf[$guildID==...]` guard on every command. Unset = she answers anywhere
-the bot is. Handy when your test bot sits in lots of guilds.
+```js
+client.commands.add({ type: "messageCreate", name: "goodgirl", code: `$mommyGoodGirl[$message]` })
+client.commands.add({ type: "messageCreate", name: "scold", code: `$mommyScold[$mentioned[0]]` })
+client.commands.add({ type: "messageCreate", name: "slipper", code: `$mommySlipper[$message]` })
+client.commands.add({ type: "messageCreate", name: "say", code: `$mommySay[$message]` })
+client.commands.add({ type: "messageCreate", name: "mode", code: `$mommyMode[$message]` })
+```
+
+**Restrict her to one server:** add a `$onlyIf[$guildID==<your guild id>]`
+guard at the top of each command and she silently ignores commands
+everywhere else (DMs included). Handy when your bot sits in lots of guilds.
 
 ## Functions
 
@@ -155,6 +156,10 @@ the note is sent alone — send any caption as a separate message.
 - More functions: ground/unground, report card, favourite child, chores,
   allowance, guests-coming speedrun
 - VOICEVOX / ElevenLabs / OpenAI providers
+
+## Contributing
+
+Issues and pull requests welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
