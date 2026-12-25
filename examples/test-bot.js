@@ -94,7 +94,7 @@ const HELP_EMBED = {
     title: "ForgeMommy 🎀",
     description:
         "She raised this server. She can ground it too.\n" +
-        "Mommy sends **native Discord voice notes** in a warm English mommy voice, saying " +
+        "Mommy sends **native Discord voice notes** in a Japanese anime mommy voice, saying " +
         "**any custom name** you pass — raw name, username, display name, mention or user ID. " +
         "Omit the name and she uses you. Optional last arg = channel ID to send elsewhere.",
     color: 0xff8fab,

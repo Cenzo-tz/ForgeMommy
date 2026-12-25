@@ -9,7 +9,7 @@ import { IForgeMommyOptions } from "./types"
  * She raised this server. She can ground it too.
  *
  * A pure-meme ForgeScript extension: mommy sends native Discord voice notes
- * in a warm English mommy voice to praise, scold and tuck in your members — saying
+ * in a Japanese anime mommy voice to praise, scold and tuck in your members — saying
  * whatever custom name you pass her.
  *
  * @example

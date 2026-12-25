@@ -3,11 +3,11 @@ export type PhraseKey = "goodBoy" | "goodGirl" | "araAra" | "scold" | "disappoin
 export interface IVoiceOptions {
     /** TTS provider name. Only "edge" ships in v1; the interface is open for voicevox/elevenlabs/openai. */
     provider?: string;
-    /** Provider voice id. Default: "en-US-AriaNeural" (warm adult female, clear English mommy voice). */
+    /** Provider voice id. Default: "ja-JP-NanamiNeural" (Japanese anime mommy voice). */
     voice?: string;
-    /** Pitch multiplier applied with ffmpeg. 1 = normal, 1.04 = gently sweeter. Default 1.04 (kept low so words stay clear). */
+    /** Pitch multiplier applied with ffmpeg. 1 = normal, 1.08 = gently sweeter. Default 1.08 (gentler than the original 1.15 so words stay understandable). */
     pitch?: number;
-    /** Speaking rate multiplier. Default 0.95 (slightly slower, warmer delivery). */
+    /** Speaking rate multiplier. Default 0.95 (slightly slower, clearer delivery). */
     rate?: number;
     /** Optional HTTP proxy for the TTS service. Defaults to HTTPS_PROXY/https_proxy env. */
     proxy?: string;

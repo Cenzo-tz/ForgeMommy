@@ -3,7 +3,7 @@
 **She raised this server. She can ground it too.**
 
 A pure-meme [ForgeScript](https://docs.botforge.org) extension: mommy sends
-**native Discord voice notes** (the waveform bubble) in a warm English
+**native Discord voice notes** (the waveform bubble) in a Japanese anime
 mommy voice to
 praise, scold, and tuck in your members — saying **whatever custom name you
 pass her**.
@@ -100,9 +100,9 @@ send the note somewhere else. Each function returns the voice note's message ID.
 new ForgeMommy({
     voice: {
         provider: "edge",              // free default (see below)
-        voice: "en-US-AriaNeural",     // warm adult female, clear English
-        pitch: 1.04,                   // gentle lift only, words stay clear
-        rate: 0.95,                    // slightly slower, warmer delivery
+        voice: "ja-JP-NanamiNeural",   // Japanese anime mommy voice
+        pitch: 1.08,                   // gentle lift, words stay understandable
+        rate: 0.95,                    // slightly slower, clearer delivery
     },
     pronunciations: { Cenzo: "Sen-zo" },
     mode: "sweet",        // sweet | strict | dramatic | genz | desi
@@ -113,11 +113,12 @@ new ForgeMommy({
 })
 ```
 
-**Voice:** default is `en-US-AriaNeural` — a warm adult female voice with
-clear English, gently pitch-lifted (1.04) and slowed (0.95) for a proper
-mommy delivery without hurting understandability. Alternatives worth trying:
-`en-US-JennyNeural` (younger, friendly) or `en-GB-SoniaNeural` (British,
-calmer). Any Edge TTS voice id works via `voice.voice`.
+**Voice:** default is `ja-JP-NanamiNeural` — a Japanese anime mommy voice,
+gently pitch-lifted (1.08) and slowed (0.95) so her English lines stay
+understandable. Prefer a plain English voice instead? Set `voice.voice` to
+`en-US-AriaNeural` (warm adult female), `en-US-JennyNeural` (younger,
+friendly) or `en-GB-SoniaNeural` (British, calmer). Any Edge TTS voice id
+works via `voice.voice`.
 
 ## How it works
 

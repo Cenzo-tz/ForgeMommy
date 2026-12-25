@@ -36,8 +36,8 @@ class MommyService {
         this.mode = options.mode && (0, lines_1.isMode)(options.mode) ? options.mode : "sweet";
         this.pronunciations = { ...(options.pronunciations ?? {}) };
         this.provider = options.provider ?? (0, edge_1.createProvider)(options.voice?.provider ?? "edge", options.voice?.proxy);
-        this.voice = options.voice?.voice ?? "en-US-AriaNeural";
-        this.pitch = options.voice?.pitch ?? 1.04;
+        this.voice = options.voice?.voice ?? "ja-JP-NanamiNeural";
+        this.pitch = options.voice?.pitch ?? 1.08;
         this.rate = options.voice?.rate ?? 0.95;
         this.cooldownMs = (options.cooldown ?? 10) * 1000;
         this.maxSayLength = options.maxSayLength ?? 200;
