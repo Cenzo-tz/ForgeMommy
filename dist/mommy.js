@@ -36,9 +36,9 @@ class MommyService {
         this.mode = options.mode && (0, lines_1.isMode)(options.mode) ? options.mode : "sweet";
         this.pronunciations = { ...(options.pronunciations ?? {}) };
         this.provider = options.provider ?? (0, edge_1.createProvider)(options.voice?.provider ?? "edge", options.voice?.proxy);
-        this.voice = options.voice?.voice ?? "ja-JP-NanamiNeural";
-        this.pitch = options.voice?.pitch ?? 1.15;
-        this.rate = options.voice?.rate ?? 1;
+        this.voice = options.voice?.voice ?? "en-US-AriaNeural";
+        this.pitch = options.voice?.pitch ?? 1.04;
+        this.rate = options.voice?.rate ?? 0.95;
         this.cooldownMs = (options.cooldown ?? 10) * 1000;
         this.maxSayLength = options.maxSayLength ?? 200;
         this.ffmpeg = (0, audio_1.resolveFfmpegPath)(options.ffmpegPath);
@@ -121,7 +121,7 @@ class MommyService {
             return { ok: false, spokenText: text, error: `cooldown: mommy needs ${wait}s` };
         try {
             // Cache key includes the exact spoken text (name included) + voice settings
-            const key = cache_1.AudioCache.key([this.provider.name, this.voice, this.mode, text, style.pitch, style.volume, style.sfx ?? ""]);
+            const key = cache_1.AudioCache.key([this.provider.name, this.voice, this.rate, this.mode, text, style.pitch, style.volume, style.sfx ?? ""]);
             let audio = this.cache.get(key);
             if (!audio) {
                 const ttsAudio = await this.provider.synthesize(text, this.voice, this.rate);

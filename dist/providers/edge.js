@@ -30,7 +30,7 @@ class EdgeTtsProvider {
         catch {
             throw new Error("ForgeMommy: node-edge-tts is not installed. Run: npm install node-edge-tts");
         }
-        const lang = voice.split("-").slice(0, 2).join("-") || "ja-JP";
+        const lang = voice.split("-").slice(0, 2).join("-") || "en-US";
         const ratePct = Math.round((rate - 1) * 100);
         const tts = new EdgeTTS({
             voice,
