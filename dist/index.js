@@ -14,7 +14,7 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
     for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.heuristicRespell = exports.autoSpokenName = exports.spokenName = exports.sanitizeName = exports.MommyService = exports.ForgeMommy = void 0;
+exports.heuristicKatakana = exports.respellingToKatakana = exports.isJapaneseVoice = exports.heuristicRespell = exports.autoSpokenName = exports.spokenName = exports.sanitizeName = exports.MommyService = exports.ForgeMommy = void 0;
 const forgescript_1 = require("@tryforge/forgescript");
 const package_json_1 = require("../package.json");
 const mommy_1 = require("./mommy");
@@ -37,7 +37,7 @@ const mommy_1 = require("./mommy");
  *     prefixes: ["!"],
  *     extensions: [
  *         new ForgeMommy({
- *             // Pronunciation is automatic (online lookup + respelling);
+ *             // Pronunciation is automatic (online lookup, spoken in katakana);
  *             // manual overrides are optional and always win:
  *             // pronunciations: { Cenzo: "Sen-zo" },
  *         }),
@@ -71,3 +71,7 @@ Object.defineProperty(exports, "spokenName", { enumerable: true, get: function (
 var pronounce_1 = require("./pronounce");
 Object.defineProperty(exports, "autoSpokenName", { enumerable: true, get: function () { return pronounce_1.autoSpokenName; } });
 Object.defineProperty(exports, "heuristicRespell", { enumerable: true, get: function () { return pronounce_1.heuristicRespell; } });
+var katakana_1 = require("./katakana");
+Object.defineProperty(exports, "isJapaneseVoice", { enumerable: true, get: function () { return katakana_1.isJapaneseVoice; } });
+Object.defineProperty(exports, "respellingToKatakana", { enumerable: true, get: function () { return katakana_1.respellingToKatakana; } });
+Object.defineProperty(exports, "heuristicKatakana", { enumerable: true, get: function () { return katakana_1.heuristicKatakana; } });

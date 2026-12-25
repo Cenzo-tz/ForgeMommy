@@ -6,6 +6,7 @@ const cache_1 = require("./cache");
 const lines_1 = require("./lines");
 const names_1 = require("./names");
 const pronounce_1 = require("./pronounce");
+const katakana_1 = require("./katakana");
 const edge_1 = require("./providers/edge");
 const voiceNote_1 = require("./voiceNote");
 const PHRASE_STYLE = {
@@ -62,10 +63,11 @@ class MommyService {
      * Resolve a raw name argument (name / mention / user ID / empty) to the
      * spoken name. Manual pronunciations win; otherwise mommy looks the name
      * up online (cached) and falls back to heuristic respelling, so owners
-     * rarely need $mommyPronounce at all.
+     * rarely need $mommyPronounce at all. With a Japanese voice the name is
+     * returned in katakana (センゾ), which she pronounces exactly as written.
      */
     async resolveSpokenName(ctx, rawName) {
-        const opts = { autoPronounce: this.autoPronounce, fetchFn: this.pronunciationFetch };
+        const opts = { autoPronounce: this.autoPronounce, fetchFn: this.pronunciationFetch, voice: this.voice };
         const raw = (rawName ?? "").trim();
         if (!raw)
             return (0, pronounce_1.autoSpokenName)(ctx.authorName ?? "", this.pronunciations, opts);
@@ -121,7 +123,12 @@ class MommyService {
     }
     /** Speak arbitrary text ($mommySay), with pronunciation overrides applied. */
     async say(ctx, text) {
-        const clean = (0, names_1.applyPronunciationsToText)(text.trim().slice(0, this.maxSayLength), this.pronunciations);
+        // Japanese voice: manual Latin respellings become katakana so she
+        // pronounces them exactly; katakana overrides pass through as-is.
+        const pronunciations = (0, katakana_1.isJapaneseVoice)(this.voice)
+            ? Object.fromEntries(Object.entries(this.pronunciations).map(([k, v]) => [k, (0, katakana_1.respellingToKatakana)(v)]))
+            : this.pronunciations;
+        const clean = (0, names_1.applyPronunciationsToText)(text.trim().slice(0, this.maxSayLength), pronunciations);
         if (!clean)
             return { ok: false, spokenText: "", error: "nothing to say" };
         return this.speakText(ctx, clean, { pitch: this.pitch, volume: 1 });

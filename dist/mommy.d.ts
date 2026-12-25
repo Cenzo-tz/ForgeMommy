@@ -33,7 +33,8 @@ export declare class MommyService {
      * Resolve a raw name argument (name / mention / user ID / empty) to the
      * spoken name. Manual pronunciations win; otherwise mommy looks the name
      * up online (cached) and falls back to heuristic respelling, so owners
-     * rarely need $mommyPronounce at all.
+     * rarely need $mommyPronounce at all. With a Japanese voice the name is
+     * returned in katakana (センゾ), which she pronounces exactly as written.
      */
     resolveSpokenName(ctx: SpeakContext, rawName?: string): Promise<string>;
     private lookupDisplayName;

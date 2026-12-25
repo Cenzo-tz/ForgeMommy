@@ -9,11 +9,20 @@
  *      (Cenzo -> Sen-zo, Ulquiorra -> Ul-kwi-o-ra)
  *   4. The raw sanitized token
  *
+ * With a Japanese voice the resolved name is converted to KATAKANA
+ * (Cenzo -> センゾ, Alex -> アレックス): a Japanese voice pronounces
+ * katakana exactly as written, while Latin respellings get mangled.
+ * The rest of the phrase stays English. English voices keep respelling.
+ *
  * Lookup is best-effort with a hard time budget: any failure, 404 or timeout
  * falls through to the heuristic, so a voice note never breaks or hangs.
  */
 
 import { sanitizeName } from "./names"
+import {
+    arpabetToKatakana, heuristicKatakana, ipaToKatakana,
+    isJapaneseVoice, respellingToKatakana,
+} from "./katakana"
 
 export interface AutoPronounceOptions {
     /** Set false to disable online lookup + heuristic (manual overrides only). Default true. */
@@ -22,23 +31,28 @@ export interface AutoPronounceOptions {
     fetchFn?: typeof fetch
     /** Total lookup budget in ms across all tokens of one name. Default 1500. */
     timeoutMs?: number
+    /** TTS voice id. Japanese voices (ja-*) get katakana names; others get respelling. */
+    voice?: string
 }
 
 const DEFAULT_TIMEOUT_MS = 1500
 const CACHE_MAX = 500
 
-/** LRU cache: token -> respelling, or null for a definitive "not in dictionary". */
-const cache = new Map<string, string | null>()
+/** One resolved pronunciation in both scripts. */
+export interface Pronunciation { respelling: string; katakana: string | null }
 
-function cacheGet(key: string): string | null | undefined {
+/** LRU cache: token -> pronunciation, or null for a definitive "not in dictionary". */
+const cache = new Map<string, Pronunciation | null>()
+
+function cacheGet(key: string): Pronunciation | null | undefined {
     if (!cache.has(key)) return undefined
-    const value = cache.get(key) as string | null
+    const value = cache.get(key) as Pronunciation | null
     cache.delete(key)
     cache.set(key, value) // refresh LRU position
     return value
 }
 
-function cacheSet(key: string, value: string | null): void {
+function cacheSet(key: string, value: Pronunciation | null): void {
     cache.delete(key)
     cache.set(key, value)
     while (cache.size > CACHE_MAX) {
@@ -229,11 +243,11 @@ async function fetchJson(fetchFn: typeof fetch, url: string, deadline: number): 
 }
 
 /**
- * Look one token up online. Returns a respelling, null for a definitive
+ * Look one token up online. Returns a pronunciation, null for a definitive
  * dictionary miss (safe to negative-cache), or undefined when the lookup
  * could not complete (timeout/network — do not cache, retry next time).
  */
-async function lookupOnline(token: string, fetchFn: typeof fetch, deadline: number): Promise<string | null | undefined> {
+async function lookupOnline(token: string, fetchFn: typeof fetch, deadline: number): Promise<Pronunciation | null | undefined> {
     const lower = token.toLowerCase()
     // Both sources in parallel (Datamuse preferred): a slow 404 from one
     // must not delay the voice note. Results are cached, so this is once
@@ -246,8 +260,9 @@ async function lookupOnline(token: string, fetchFn: typeof fetch, deadline: numb
         const exact = dm.find((e: any) => typeof e?.word === "string" && e.word.toLowerCase() === lower)
         const pronTag = exact?.tags?.find((t: string) => t.startsWith("pron:"))
         if (pronTag) {
-            const respelled = arpabetToRespelling(pronTag.slice(5).trim())
-            if (respelled) return respelled
+            const arpabet = pronTag.slice(5).trim()
+            const respelled = arpabetToRespelling(arpabet)
+            if (respelled) return { respelling: respelled, katakana: arpabetToKatakana(arpabet) }
         }
     }
     if (Array.isArray(dict)) {
@@ -255,7 +270,7 @@ async function lookupOnline(token: string, fetchFn: typeof fetch, deadline: numb
             ?? dict[0]?.phonetics?.find((p: any) => p?.text)?.text
         if (ipa) {
             const respelled = ipaToRespelling(ipa)
-            if (respelled) return respelled
+            if (respelled) return { respelling: respelled, katakana: ipaToKatakana(ipa) }
         }
         return null
     }
@@ -268,6 +283,8 @@ async function lookupOnline(token: string, fetchFn: typeof fetch, deadline: numb
 /**
  * Full name pipeline: raw input -> text mommy actually says.
  * Manual overrides win, then cached online lookup, then heuristic respelling.
+ * Japanese voices get the name in katakana (pronounced exactly as written);
+ * other voices get the Latin respelling.
  */
 export async function autoSpokenName(
     raw: string,
@@ -275,12 +292,24 @@ export async function autoSpokenName(
     options: AutoPronounceOptions = {}
 ): Promise<string> {
     const sanitized = sanitizeName(raw)
+    const japanese = isJapaneseVoice(options.voice)
     const manual = new Map(Object.entries(pronunciations).map(([k, v]) => [k.toLowerCase(), v]))
+    const fromManual = (value: string) => japanese ? respellingToKatakana(value) : value
+    const heuristic = (token: string) => japanese
+        ? heuristicKatakana(token) ?? heuristicRespell(token)
+        : heuristicRespell(token)
     // Whole-name manual override (e.g. multi-word display names)
     const whole = manual.get(sanitized.toLowerCase())
-    if (whole) return whole
+    if (whole) return fromManual(whole)
     if (options.autoPronounce === false) {
-        return sanitized.split(/\s+/).map((t) => manual.get(t.toLowerCase()) ?? t).join(" ")
+        // Manual-only / offline: no lookup, but a Japanese voice still gets
+        // katakana (manual override converted, otherwise heuristic spelling).
+        const parts = sanitized.split(/\s+/).map((t) => {
+            const override = manual.get(t.toLowerCase())
+            if (override) return fromManual(override)
+            return japanese ? heuristic(t) : t
+        })
+        return parts.join(japanese ? "" : " ")
     }
     const tokens = nameTokens(sanitized)
     if (!tokens.length) return sanitized
@@ -289,18 +318,19 @@ export async function autoSpokenName(
     const spoken: string[] = []
     for (const token of tokens) {
         const override = manual.get(token.toLowerCase())
-        if (override) { spoken.push(override); continue }
+        if (override) { spoken.push(fromManual(override)); continue }
         if (!/^[A-Za-z]+$/.test(token) || token.length < 2 || !fetchFn) {
-            spoken.push(heuristicRespell(token)); continue
+            spoken.push(heuristic(token)); continue
         }
         const key = token.toLowerCase()
         const cached = cacheGet(key)
         if (cached !== undefined) {
-            spoken.push(cached ?? heuristicRespell(token)); continue
+            spoken.push(cached ? (japanese ? cached.katakana ?? heuristic(token) : cached.respelling) : heuristic(token))
+            continue
         }
         const found = await lookupOnline(token, fetchFn, deadline)
         if (found !== undefined) cacheSet(key, found)
-        spoken.push(found ?? heuristicRespell(token))
+        spoken.push(found ? (japanese ? found.katakana ?? heuristic(token) : found.respelling) : heuristic(token))
     }
-    return spoken.join(" ")
+    return spoken.join(japanese ? "" : " ")
 }

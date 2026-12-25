@@ -5,7 +5,7 @@ const context_1 = require("../functions/context");
 exports.default = new forgescript_1.NativeFunction({
     name: "$mommyPronounce",
     version: "1.0.0",
-    description: "Optional manual pronunciation override, e.g. $mommyPronounce[Cenzo;Sen-zo]. Mommy already looks names up automatically; this always wins",
+    description: "Optional manual pronunciation override, e.g. $mommyPronounce[Cenzo;Sen-zo] or katakana $mommyPronounce[Cenzo;センゾ]. Mommy already looks names up automatically and speaks them in katakana; this always wins",
     unwrap: true,
     brackets: true,
     args: [
@@ -18,7 +18,7 @@ exports.default = new forgescript_1.NativeFunction({
         },
         {
             name: "phonetic",
-            description: "How mommy should say it",
+            description: "How mommy should say it (respelling or katakana)",
             rest: false,
             required: true,
             type: forgescript_1.ArgType.String,

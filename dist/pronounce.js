@@ -10,6 +10,11 @@
  *      (Cenzo -> Sen-zo, Ulquiorra -> Ul-kwi-o-ra)
  *   4. The raw sanitized token
  *
+ * With a Japanese voice the resolved name is converted to KATAKANA
+ * (Cenzo -> センゾ, Alex -> アレックス): a Japanese voice pronounces
+ * katakana exactly as written, while Latin respellings get mangled.
+ * The rest of the phrase stays English. English voices keep respelling.
+ *
  * Lookup is best-effort with a hard time budget: any failure, 404 or timeout
  * falls through to the heuristic, so a voice note never breaks or hangs.
  */
@@ -21,9 +26,10 @@ exports.ipaToRespelling = ipaToRespelling;
 exports.heuristicRespell = heuristicRespell;
 exports.autoSpokenName = autoSpokenName;
 const names_1 = require("./names");
+const katakana_1 = require("./katakana");
 const DEFAULT_TIMEOUT_MS = 1500;
 const CACHE_MAX = 500;
-/** LRU cache: token -> respelling, or null for a definitive "not in dictionary". */
+/** LRU cache: token -> pronunciation, or null for a definitive "not in dictionary". */
 const cache = new Map();
 function cacheGet(key) {
     if (!cache.has(key))
@@ -226,7 +232,7 @@ async function fetchJson(fetchFn, url, deadline) {
     }
 }
 /**
- * Look one token up online. Returns a respelling, null for a definitive
+ * Look one token up online. Returns a pronunciation, null for a definitive
  * dictionary miss (safe to negative-cache), or undefined when the lookup
  * could not complete (timeout/network — do not cache, retry next time).
  */
@@ -243,9 +249,10 @@ async function lookupOnline(token, fetchFn, deadline) {
         const exact = dm.find((e) => typeof e?.word === "string" && e.word.toLowerCase() === lower);
         const pronTag = exact?.tags?.find((t) => t.startsWith("pron:"));
         if (pronTag) {
-            const respelled = arpabetToRespelling(pronTag.slice(5).trim());
+            const arpabet = pronTag.slice(5).trim();
+            const respelled = arpabetToRespelling(arpabet);
             if (respelled)
-                return respelled;
+                return { respelling: respelled, katakana: (0, katakana_1.arpabetToKatakana)(arpabet) };
         }
     }
     if (Array.isArray(dict)) {
@@ -254,7 +261,7 @@ async function lookupOnline(token, fetchFn, deadline) {
         if (ipa) {
             const respelled = ipaToRespelling(ipa);
             if (respelled)
-                return respelled;
+                return { respelling: respelled, katakana: (0, katakana_1.ipaToKatakana)(ipa) };
         }
         return null;
     }
@@ -267,16 +274,31 @@ async function lookupOnline(token, fetchFn, deadline) {
 /**
  * Full name pipeline: raw input -> text mommy actually says.
  * Manual overrides win, then cached online lookup, then heuristic respelling.
+ * Japanese voices get the name in katakana (pronounced exactly as written);
+ * other voices get the Latin respelling.
  */
 async function autoSpokenName(raw, pronunciations, options = {}) {
     const sanitized = (0, names_1.sanitizeName)(raw);
+    const japanese = (0, katakana_1.isJapaneseVoice)(options.voice);
     const manual = new Map(Object.entries(pronunciations).map(([k, v]) => [k.toLowerCase(), v]));
+    const fromManual = (value) => japanese ? (0, katakana_1.respellingToKatakana)(value) : value;
+    const heuristic = (token) => japanese
+        ? (0, katakana_1.heuristicKatakana)(token) ?? heuristicRespell(token)
+        : heuristicRespell(token);
     // Whole-name manual override (e.g. multi-word display names)
     const whole = manual.get(sanitized.toLowerCase());
     if (whole)
-        return whole;
+        return fromManual(whole);
     if (options.autoPronounce === false) {
-        return sanitized.split(/\s+/).map((t) => manual.get(t.toLowerCase()) ?? t).join(" ");
+        // Manual-only / offline: no lookup, but a Japanese voice still gets
+        // katakana (manual override converted, otherwise heuristic spelling).
+        const parts = sanitized.split(/\s+/).map((t) => {
+            const override = manual.get(t.toLowerCase());
+            if (override)
+                return fromManual(override);
+            return japanese ? heuristic(t) : t;
+        });
+        return parts.join(japanese ? "" : " ");
     }
     const tokens = nameTokens(sanitized);
     if (!tokens.length)
@@ -287,23 +309,23 @@ async function autoSpokenName(raw, pronunciations, options = {}) {
     for (const token of tokens) {
         const override = manual.get(token.toLowerCase());
         if (override) {
-            spoken.push(override);
+            spoken.push(fromManual(override));
             continue;
         }
         if (!/^[A-Za-z]+$/.test(token) || token.length < 2 || !fetchFn) {
-            spoken.push(heuristicRespell(token));
+            spoken.push(heuristic(token));
             continue;
         }
         const key = token.toLowerCase();
         const cached = cacheGet(key);
         if (cached !== undefined) {
-            spoken.push(cached ?? heuristicRespell(token));
+            spoken.push(cached ? (japanese ? cached.katakana ?? heuristic(token) : cached.respelling) : heuristic(token));
             continue;
         }
         const found = await lookupOnline(token, fetchFn, deadline);
         if (found !== undefined)
             cacheSet(key, found);
-        spoken.push(found ?? heuristicRespell(token));
+        spoken.push(found ? (japanese ? found.katakana ?? heuristic(token) : found.respelling) : heuristic(token));
     }
-    return spoken.join(" ");
+    return spoken.join(japanese ? "" : " ");
 }

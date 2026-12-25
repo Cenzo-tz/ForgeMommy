@@ -23,13 +23,17 @@ export interface IForgeMommyOptions {
     /**
      * Optional manual pronunciation overrides, applied to ANY name passed to
      * a function and always winning over automatic lookup.
-     * Example: { Cenzo: "Sen-zo" }. Rarely needed — see autoPronounce.
+     * Example: { Cenzo: "Sen-zo" } (or katakana: { Cenzo: "センゾ" }).
+     * With a Japanese voice, Latin respellings are converted to katakana.
+     * Rarely needed — see autoPronounce.
      */
     pronunciations?: Record<string, string>
     /**
      * Automatically look up how to pronounce names online (Datamuse +
      * dictionaryapi.dev, free, no key, cached), with heuristic respelling
-     * for invented usernames (Cenzo -> Sen-zo). Default true.
+     * for invented usernames (Cenzo -> Sen-zo). With a Japanese voice the
+     * name is spoken in katakana (Cenzo -> センゾ, Alex -> アレックス),
+     * which she pronounces exactly as written. Default true.
      * Set false for manual pronunciations only / fully offline bots.
      */
     autoPronounce?: boolean

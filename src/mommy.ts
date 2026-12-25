@@ -3,6 +3,7 @@ import { AudioCache } from "./cache"
 import { isMode, pickLine } from "./lines"
 import { applyPronunciationsToText, parseMentionOrId } from "./names"
 import { autoSpokenName } from "./pronounce"
+import { isJapaneseVoice, respellingToKatakana } from "./katakana"
 import { createProvider } from "./providers/edge"
 import { IForgeMommyOptions, ITtsProvider, MommyMode, PhraseKey, SpeakResult } from "./types"
 import { sendVoiceNote } from "./voiceNote"
@@ -73,10 +74,11 @@ export class MommyService {
      * Resolve a raw name argument (name / mention / user ID / empty) to the
      * spoken name. Manual pronunciations win; otherwise mommy looks the name
      * up online (cached) and falls back to heuristic respelling, so owners
-     * rarely need $mommyPronounce at all.
+     * rarely need $mommyPronounce at all. With a Japanese voice the name is
+     * returned in katakana (センゾ), which she pronounces exactly as written.
      */
     async resolveSpokenName(ctx: SpeakContext, rawName?: string): Promise<string> {
-        const opts = { autoPronounce: this.autoPronounce, fetchFn: this.pronunciationFetch }
+        const opts = { autoPronounce: this.autoPronounce, fetchFn: this.pronunciationFetch, voice: this.voice }
         const raw = (rawName ?? "").trim()
         if (!raw) return autoSpokenName(ctx.authorName ?? "", this.pronunciations, opts)
         const id = parseMentionOrId(raw)
@@ -130,7 +132,12 @@ export class MommyService {
 
     /** Speak arbitrary text ($mommySay), with pronunciation overrides applied. */
     async say(ctx: SpeakContext, text: string): Promise<SpeakResult> {
-        const clean = applyPronunciationsToText(text.trim().slice(0, this.maxSayLength), this.pronunciations)
+        // Japanese voice: manual Latin respellings become katakana so she
+        // pronounces them exactly; katakana overrides pass through as-is.
+        const pronunciations = isJapaneseVoice(this.voice)
+            ? Object.fromEntries(Object.entries(this.pronunciations).map(([k, v]) => [k, respellingToKatakana(v)]))
+            : this.pronunciations
+        const clean = applyPronunciationsToText(text.trim().slice(0, this.maxSayLength), pronunciations)
         if (!clean) return { ok: false, spokenText: "", error: "nothing to say" }
         return this.speakText(ctx, clean, { pitch: this.pitch, volume: 1 })
     }

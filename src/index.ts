@@ -22,7 +22,7 @@ import { IForgeMommyOptions } from "./types"
  *     prefixes: ["!"],
  *     extensions: [
  *         new ForgeMommy({
- *             // Pronunciation is automatic (online lookup + respelling);
+ *             // Pronunciation is automatic (online lookup, spoken in katakana);
  *             // manual overrides are optional and always win:
  *             // pronunciations: { Cenzo: "Sen-zo" },
  *         }),
@@ -52,3 +52,4 @@ export * from "./types"
 export { MommyService } from "./mommy"
 export { sanitizeName, spokenName } from "./names"
 export { autoSpokenName, heuristicRespell } from "./pronounce"
+export { isJapaneseVoice, respellingToKatakana, heuristicKatakana } from "./katakana"

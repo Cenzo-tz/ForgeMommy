@@ -76,7 +76,7 @@ test("pronunciation overrides are a generic per-name map", () => {
 
 test("mommy speaks ANY custom name passed in (two different names)", async () => {
     const provider = mockProvider()
-    const mommy = new MommyService({ provider, cooldown: 0, autoPronounce: false, pronunciations: { Cenzo: "Sen-zo" } })
+    const mommy = new MommyService({ provider, cooldown: 0, autoPronounce: false, voice: { voice: "en-US-AriaNeural" }, pronunciations: { Cenzo: "Sen-zo" } })
     const client = mockClient()
 
     const a = await mommy.speakPhrase(ctx(client), "goodBoy", "Alex")
@@ -119,7 +119,7 @@ test("cooldown blocks spam per channel", async () => {
 
 test("mode switching changes the line pack", async () => {
     const provider = mockProvider()
-    const mommy = new MommyService({ provider, cooldown: 0, autoPronounce: false })
+    const mommy = new MommyService({ provider, cooldown: 0, autoPronounce: false, voice: { voice: "en-US-AriaNeural" } })
     assert.ok(mommy.setMode("desi"))
     assert.ok(!mommy.setMode("nonsense"))
     const client = mockClient()
@@ -272,4 +272,63 @@ test("auto pronunciation: camelCase and digits in usernames", async () => {
         ["sp=fox", () => datamuse("fox", "F AA1 K S")],
     ])
     assert.strictEqual(await autoSpokenName("ShadowFox99", {}, { fetchFn }), "Sha-doh Fahks")
+})
+
+// --- Katakana hard fix (Japanese voice pronounces katakana exactly) ---
+
+const { arpabetToKatakana, ipaToKatakana, heuristicKatakana, respellingToKatakana, isJapaneseVoice } = require("../dist/katakana")
+
+test("katakana: converter cases (clusters, geminates, nasal coda, diphthongs)", () => {
+    assert.strictEqual(heuristicKatakana("Cenzo"), "センゾ")
+    assert.strictEqual(arpabetToKatakana("AE1 L AH0 K S"), "アレックス")
+    assert.strictEqual(arpabetToKatakana("S OW0 F IY1 AH0"), "ソフィア")
+    assert.strictEqual(arpabetToKatakana("SH AE1 D OW0"), "シャドウ")
+    assert.strictEqual(arpabetToKatakana("Y AA1 G"), "ヨグ")
+    assert.strictEqual(heuristicKatakana("Ulquiorra"), "ウルキオラ")
+    assert.strictEqual(ipaToKatakana("/\u02c8\u0283\u00e6do\u028a/"), "シャドウ")
+    assert.strictEqual(respellingToKatakana("Sen-zo"), "センゾ")
+    assert.strictEqual(respellingToKatakana("センゾ"), "センゾ") // katakana passes through
+    assert.ok(isJapaneseVoice("ja-JP-NanamiNeural"))
+    assert.ok(!isJapaneseVoice("en-US-AriaNeural"))
+})
+
+test("katakana: Japanese voice speaks names in katakana, English voice keeps respelling", async () => {
+    clearPronunciationCache()
+    const fetchFn = mockFetch([
+        ["sp=alex", () => datamuse("alex", "AE1 L AH0 K S")],
+        ["sp=sophia", () => datamuse("sophia", "S OW0 F IY1 AH0")],
+        ["datamuse", () => ({ ok: true, json: async () => [] })],
+        ["dictionaryapi", () => ({ ok: false, status: 404, json: async () => ({}) })],
+    ])
+    const ja = { fetchFn, voice: "ja-JP-NanamiNeural" }
+    assert.strictEqual(await autoSpokenName("Cenzo", {}, ja), "センゾ")
+    assert.strictEqual(await autoSpokenName("Alex", {}, ja), "アレックス")
+    assert.strictEqual(await autoSpokenName("Sophia", {}, ja), "ソフィア")
+    assert.strictEqual(await autoSpokenName("Ulquiorra", {}, ja), "ウルキオラ")
+    // Same cache, English voice: Latin respelling unchanged
+    assert.strictEqual(await autoSpokenName("Alex", {}, { fetchFn, voice: "en-US-AriaNeural" }), "A-luhks")
+    assert.strictEqual(await autoSpokenName("Cenzo", {}, { fetchFn, voice: "en-US-AriaNeural" }), "Sen-zo")
+})
+
+test("katakana: manual override wins and converts; katakana override as-is", async () => {
+    clearPronunciationCache()
+    const fetchFn = mockFetch([["datamuse", () => datamuse("alex", "AE1 L AH0 K S")]])
+    const ja = { fetchFn, voice: "ja-JP-NanamiNeural" }
+    assert.strictEqual(await autoSpokenName("Alex", { Alex: "Ah-lex" }, ja), "アレックス")
+    assert.strictEqual(await autoSpokenName("Cenzo", { Cenzo: "センゾ" }, ja), "センゾ")
+    assert.strictEqual(await autoSpokenName("Cenzo", { Cenzo: "Sen-zo" }, ja), "センゾ")
+    assert.strictEqual(fetchFn.calls.length, 0)
+})
+
+test("katakana: MommyService default Japanese voice embeds katakana name in English phrase", async () => {
+    const provider = mockProvider()
+    const mommy = new MommyService({ provider, cooldown: 0, autoPronounce: false, pronunciations: { Cenzo: "Sen-zo" } })
+    const client = mockClient()
+    const res = await mommy.speakPhrase(ctx(client), "goodBoy", "Cenzo")
+    assert.ok(res.ok)
+    assert.match(provider.calls[0], /センゾ/)
+    assert.doesNotMatch(provider.calls[0], /Sen-zo|Cenzo/)
+    // $mommySay manual override also converts for the Japanese voice
+    await mommy.say(ctx(client), "Good boy Cenzo")
+    assert.match(provider.calls[1], /センゾ/)
 })

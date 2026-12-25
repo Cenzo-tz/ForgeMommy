@@ -103,7 +103,7 @@ new ForgeMommy({
         pitch: 1.08,                   // gentle lift, words stay understandable
         rate: 0.95,                    // slightly slower, clearer delivery
     },
-    autoPronounce: true,  // online pronunciation lookup + respelling (default)
+    autoPronounce: true,  // online pronunciation lookup, spoken in katakana (default)
     pronunciations: { Cenzo: "Sen-zo" }, // optional manual overrides, always win
     mode: "sweet",        // sweet | strict | dramatic | genz | desi
     delivery: "note",     // native voice notes (VC delivery planned)
@@ -125,9 +125,14 @@ works via `voice.voice`.
 1. Line is built with the spoken name. Pronunciation is automatic: manual
    overrides win, otherwise mommy looks the name up online (Datamuse +
    dictionaryapi.dev, free, no key, cached) and respells invented usernames
-   heuristically (Cenzo → Sen-zo, Ulquiorra → Ul-kwi-o-ra). Lookup has a
-   1.5s budget and any failure falls back silently — a note never hangs.
-   Set `autoPronounce: false` for manual-only / fully offline bots.
+   heuristically. **Katakana hard fix:** with the Japanese voice, the name
+   is converted to katakana inside the English phrase (Cenzo → センゾ,
+   Alex → アレックス, Sophia → ソフィア, Shadow → シャドウ) — she
+   pronounces katakana exactly as written, while Latin respellings get
+   mangled. Manual overrides may be respellings (`Sen-zo`, converted) or
+   katakana (`センゾ`, used as-is). English voices keep Latin respelling.
+   Lookup has a 1.5s budget and any failure falls back silently — a note
+   never hangs. Set `autoPronounce: false` for manual-only / offline bots.
 2. TTS synthesizes it. Default provider is **Edge TTS** (Microsoft Edge
    read-aloud, free, no key) via the unofficial `node-edge-tts` package —
    unofficial means it can break if Microsoft changes the service, so it sits
