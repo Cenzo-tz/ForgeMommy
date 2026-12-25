@@ -1,6 +1,6 @@
 {
   "name": "@cenzo-tz/forgemommy",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "🎀 A ForgeScript extension where mommy sends voice notes to praise, scold, and ground your members. Ara ara~",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

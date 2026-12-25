@@ -69,6 +69,26 @@ client.commands.add({ type: "messageCreate", name: "mode", code: `$mommyMode[$me
 guard at the top of each command and she silently ignores commands
 everywhere else (DMs included). Handy when your bot sits in lots of guilds.
 
+### Commands in folders
+
+Prefer one file per command? Mommy functions work in any command file once
+the extension is registered — folder loading is built into ForgeScript:
+
+```js
+// index.js, after creating the client
+client.commands.load("./commands")
+client.applicationCommands.load("./slashes") // slash commands, if you use them
+```
+
+```js
+// commands/goodboy.js
+module.exports = {
+    name: "goodboy",
+    type: "messageCreate",
+    code: `$mommyGoodBoy[$message]`,
+}
+```
+
 ## Functions
 
 Every name argument accepts **any custom name**: raw text (`Alex`), a
